@@ -1,11 +1,12 @@
 name: Steam to Notion Sync
 
 on:
-  schedule:
-    # Run daily at 03:40 Beijing time.
-    - cron: "40 3 * * *"
-      timezone: "Asia/Shanghai"
   workflow_dispatch:
+    inputs:
+      sync_date:
+        description: "Expected sync date in Beijing (YYYY-MM-DD). Leave blank for manual runs."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -33,6 +34,7 @@ jobs:
       - name: Run sync
         run: python main.py
         env:
+          SYNC_EXPECTED_DATE: ${{ inputs.sync_date }}
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
           STEAM_ID64: ${{ secrets.STEAM_ID64 }}
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
